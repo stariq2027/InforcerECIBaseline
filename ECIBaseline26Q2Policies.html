@@ -2,647 +2,727 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ECI Baseline 26Q2 – Policy Portal</title>
-
+<title>ECI Baseline – Policy Portal</title>
 <style>
-    body {
-        font-family: Segoe UI, Arial, sans-serif;
-        background: #f4f6f8;
-        margin: 0;
-        padding: 40px;
-        color: #1f2933;
-    }
+ body {
+ font-family: Segoe UI, Arial, sans-serif;
+ background: #f4f6f8;
+ margin: 0;
+ padding: 40px;
+ color: #1f2933;
+ }
+ h1 {
+ text-align: center;
+ margin-bottom: 30px;
+ font-size: 32px;
+ font-weight: 700;
+ color: #102a43;
+ }
 
-    h1 {
-        text-align: center;
-        margin-bottom: 30px;
-        font-size: 32px;
-        font-weight: 700;
-        color: #102a43;
-    }
+ /* NEW: Controls row (kept consistent with existing styling) */
+ #controlsRow{
+ display:flex;
+ gap:12px;
+ margin-bottom:25px;
+ }
 
-    #searchBox {
-        width: 100%;
-        padding: 14px;
-        font-size: 16px;
-        border-radius: 8px;
-        border: 1px solid #cbd2d9;
-        margin-bottom: 25px;
-        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
-    }
+ #quarterSelect{
+ flex:0 0 200px;
+ padding: 14px;
+ font-size: 16px;
+ border-radius: 8px;
+ border: 1px solid #cbd2d9;
+ box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+ background:#fff;
+ }
 
-    .policy-card {
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 40%, #e0f2f1 100%);
-        border-radius: 12px;
-        padding: 20px 22px;
-        margin-bottom: 16px;
-        border: 1px solid #cbd2d9;
-        transition: 0.25s ease;
-        cursor: pointer;
-        position: relative;
-        overflow: hidden;
-    }
+ #searchBox {
+ flex: 1;
+ padding: 14px;
+ font-size: 16px;
+ border-radius: 8px;
+ border: 1px solid #cbd2d9;
+ box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+ }
 
-    .policy-card::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 6px;
-        height: 100%;
-        background: linear-gradient(180deg, #00897b, #004d40);
-    }
-
-    .policy-card:hover {
-        border-color: #00897b;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
-        transform: translateY(-1px);
-    }
-
-    .policy-title {
-        font-size: 19px;
-        font-weight: 600;
-        color: #102a43;
-        margin-left: 10px;
-    }
-
-    .policy-details {
-        display: none;
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 1px solid #d8e2ec;
-        animation: fadeIn 0.25s ease;
-        line-height: 1.6;
-        margin-left: 10px;
-        font-size: 14.5px;
-    }
-
-    .section-title {
-        font-weight: 600;
-        margin-top: 12px;
-        color: #0b7285;
-    }
-
-    ul {
-        margin-top: 6px;
-        margin-bottom: 12px;
-        padding-left: 20px;
-    }
-
-    li {
-        margin-bottom: 4px;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-4px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+ .policy-card {
+ background: linear-gradient(135deg, #ffffff 0%, #f8fafc 40%, #e0f2f1 100%);
+ border-radius: 12px;
+ padding: 20px 22px;
+ margin-bottom: 16px;
+ border: 1px solid #cbd2d9;
+ transition: 0.25s ease;
+ cursor: pointer;
+ position: relative;
+ overflow: hidden;
+ }
+ .policy-card::before {
+ content: "";
+ position: absolute;
+ left: 0;
+ top: 0;
+ width: 6px;
+ height: 100%;
+ background: linear-gradient(180deg, #00897b, #004d40);
+ }
+ .policy-card:hover {
+ border-color: #00897b;
+ box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+ transform: translateY(-1px);
+ }
+ .policy-title {
+ font-size: 19px;
+ font-weight: 600;
+ color: #102a43;
+ margin-left: 10px;
+ }
+ .policy-details {
+ display: none;
+ margin-top: 15px;
+ padding-top: 15px;
+ border-top: 1px solid #d8e2ec;
+ animation: fadeIn 0.25s ease;
+ line-height: 1.6;
+ margin-left: 10px;
+ font-size: 14.5px;
+ }
+ .section-title {
+ font-weight: 600;
+ margin-top: 12px;
+ color: #0b7285;
+ }
+ ul {
+ margin-top: 6px;
+ margin-bottom: 12px;
+ padding-left: 20px;
+ }
+ li { margin-bottom: 4px; }
+ @keyframes fadeIn {
+ from { opacity: 0; transform: translateY(-4px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
 </style>
 </head>
 
 <body>
+<h1>ECI Baseline – Policy Portal</h1>
 
-<h1>ECI Baseline 26Q2 – Policy Portal</h1>
+<div id="controlsRow">
+  <select id="quarterSelect">
+    <option value="all">All Policies</option>
+    <option value="Q1">Q1 Policies</option>
+    <option value="Q2" selected>Q2 Policies</option>
+  </select>
 
-<input type="text" id="searchBox" placeholder="Search policies by name or keywords…">
+  <input type="text" id="searchBox" placeholder="Search policies by name or keywords…">
+</div>
 
 <div id="policyList"></div>
 
 <script>
 const policies = [
-    {
-        name: "Policy1: Unified Audit Logging (Part of Inforcer Blueprint Tier0 - Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Unified Audit Logging collects all user and admin activity across Microsoft 365 into a single audit pipeline for compliance and security investigations. It is enabled by default for all tenants, and Microsoft no longer provides a UI toggle. We will continue monitoring the backend UnifiedAuditLogging policy through Inforcer to ensure it remains correctly enabled.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            This policy ensures centralized ingestion of audit logs from Microsoft 365 services, supporting administrative review, compliance, and security operations.
-            <br><br>
-            <div class='section-title'>User Impact Warnings</div>
-            There is no impact on end users. The policy only manages backend audit logging and does not affect access, authentication, or device behavior.
-            <br><br>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Unified audit log ingestion across Microsoft 365 services</li>
-                <li>Centralized audit pipeline for security and compliance monitoring</li>
-                <li>No restrictions on users, devices, or authentication flows</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy2: External Sharing Settings on SharePoint (Part of ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            This setting is recommended because it restricts external sharing to authenticated users only, reducing dataleak risk while keeping collaboration secure.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            The policy disables external users to reshare content they have access to.
-            <br><br>
-            <div class='section-title'>User Impact Warnings</div>
-            External users will not be able to share content further, potentially increasing the risk of data exposure beyond the original sharing boundaries.
-            <br><br>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Does not allow resharing of content by external users</li>
-                <li>No restrictions or conditions specified beyond enabling external resharing</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy3: External User Leave Config (Part of Inforcer Blueprint Tier0 - Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            External User Leave Settings allow guest users to remove their own accounts from the Entra tenant. This keeps the directory clean, reduces admin cleanup, and supports Zero Trust lifecycle practices. Inforcer will continue monitoring this setting for alignment with ECI standards.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            This policy controls whether guests can selfremove their accounts. Enabling it helps maintain directory hygiene, ensures only active external identities remain, and prevents longterm stale guest accounts.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No negative impact on users</li>
-                <li>Guests keep normal access until they choose to leave</li>
-                <li>Internal users unaffected</li>
-                <li>Only affects guest lifecycle, not permissions or collaboration</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Guest selfremoval reduces stale accounts</li>
-                <li>Directory hygiene with less admin cleanup</li>
-                <li>Zero Trust alignment for external identities</li>
-                <li>Compliance support</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy4: Idle session sign-out (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Summary</div>
-            This policy warns users and then signs them out after a period of inactivity when accessing Microsoft 365 services from unmanaged devices. It reduces the risk of unauthorized access caused by abandoned browser sessions, especially on shared or personal devices.
-            <br><br>
-            <div class='section-title'>User Impact Warnings</div>
-            <ul>
-                <li>Users on unmanaged devices will be automatically signed out after the configured idle period.</li>
-                <li>Users will receive a warning (e.g., 5 minutes) before being signed out, giving them time to stay active.</li>
-                <li>This policy does not affect managed devices or users who select “Stay signed in.”</li>
-                <li>No impact on application functionality — only session duration is affected.</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Automatically signs out inactive users on unmanaged devices</li>
-                <li>Configurable idle timeout (e.g., 1 hour)</li>
-                <li>Configurable warning period before signout</li>
-                <li>Reduces exposure from unattended browser sessions</li>
-                <li>Supports Zero Trust by enforcing session hygiene</li>
-                <li>Does not restrict access or authentication — only session duration</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy5: Entra Enterprise Application User Consent settings",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Most of the client have this set to recommended but baseline doesn’t.
-            <br><br>
-            Controls whether users can grant apps permission to access organizational data. Microsoft recommends letting Microsoft manage consent dynamically using realtime risk intelligence. Inforcer monitors this setting to ensure alignment with ECI standards and Zero Trust principles.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Determines if users can approve app permissions or if Microsoft’s riskbased model governs consent. Selecting “Let Microsoft manage your consent settings” applies continuous threat intelligence and publisher verification to decide which permissions are safe.
-            <br><br>
-            <div class='section-title'>User Impact Warnings</div>
-            <ul>
-                <li>Users can only consent to lowrisk, verified apps</li>
-                <li>Highrisk permissions still require admin approval</li>
-                <li>No effect on authentication or access — only app consent behavior</li>
-                <li>Reduces support tickets from restrictive configurations</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Microsoftmanaged consent with realtime threat intelligence</li>
-                <li>Publisher verification for trusted apps</li>
-                <li>Riskbased permission scoring to prevent overpermissioning</li>
-                <li>Autoupdates consent rules as threats evolve</li>
-                <li>Reduces admin overhead and supports Zero Trust</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy6: Block Device Code Flow Conditional Access Policy settings (Part of ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Blocks authentication using device code flow, where signin starts on one device and completes on another. This method is rarely used legitimately but often exploited by attackers. Enabling this Microsoftmanaged policy removes that attack vector.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Prevents all signins via device code authentication flow except for users in the CA_BlockDeviceCodeFlow_Bypass group. Applies to all apps and users by default.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Device code signins will be denied</li>
-                <li>May affect apps or devices using this flow (e.g., TVs, IoT, printers)</li>
-                <li>No impact on standard authentication methods</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Blocks device code flow for all users</li>
-                <li>Bypass group created automatically if missing</li>
-                <li>Targets all apps with no exclusions</li>
-                <li>Supports Zero Trust by removing a common attack path</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy7: Block Authentication Transfer Flow Conditional Access Policy (Part of ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Blocks authentication transfer, which lets users sign in across devices using a QR code. This prevents token theft and replay attacks by ensuring every signin originates from the original device.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Stops all authentication transfer flows for all users except those in the CA_BlockAuthenticationTransferFlow_Bypass group. Applies to all apps and client types.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Users outside the bypass group cannot use crossdevice signin</li>
-                <li>May disrupt apps relying on transfer methods</li>
-                <li>No impact on normal authentication</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Blocks crossdevice signin</li>
-                <li>Applies to all users and apps</li>
-                <li>Enforces Zero Trust by requiring deviceorigin authentication</li>
-                <li>Automatically creates bypass group if missing</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy8: Enable Guest SelfService SignUp via User Flows (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Controls whether external users can create their own guest accounts using Entra External ID user flows. In enterprise environments, this is disabled to prevent unauthorized identity creation.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Disabling selfservice signup ensures all guest accounts are adminapproved, reducing risk and maintaining directory control. It doesn’t affect invited guests or B2B collaboration.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No negative impact on users</li>
-                <li>Guests still access resources when invited</li>
-                <li>Public selfregistration is blocked</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Prevents unauthorized guest creation</li>
-                <li>Ensures adminapproved identities</li>
-                <li>Reduces external identity risk</li>
-                <li>Aligns with Zero Trust</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy9: Maximum device count for users to register or join (Part of Inforcer Blueprint Tier0 – Initiate +_ ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Limits how many devices each user can register or join in Microsoft Entra. Helps maintain directory hygiene and secure device lifecycle management.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Allows up to 20 devices per user, preventing unmanaged growth while supporting normal operations.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No negative impact under normal use</li>
-                <li>Users can enroll devices until reaching the quota</li>
-                <li>Admins can raise limits if needed</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Restricts device registrations</li>
-                <li>Supports Zero Trust</li>
-                <li>Maintains clean directory</li>
-                <li>Aligns with CIS Benchmarks</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy10: Users May Register Their Devices with Microsoft Entra (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Controls whether users can register their own devices in Microsoft Entra for authentication and access. The current setup meets baseline expectations.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            When enabled, users can register devices for SSO and Conditional Access. It’s essential for modern identity scenarios and secure device management.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No negative impact</li>
-                <li>Users can register devices normally</li>
-                <li>Blocking may prevent device join/registration</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Allows device registration</li>
-                <li>Supports Conditional Access</li>
-                <li>Aligns with Zero Trust</li>
-                <li>Ensures secure enrolment</li>
-            </ul>
-            <div class='section-title'>Admin Path</div>
-            Microsoft Entra admin center → Identity → Devices → Device setting
-        `
-    },
-    {
-        name: "Policy11: Authentication Methods Registration Campaign (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Prompts all users to register Microsoft Authenticator for secure signin and strong MFA coverage.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Targets all users, reminds every 1 day until setup is complete, and follows Microsoft’s default enforcement behavior.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Daily prompt until Authenticator is registered</li>
-                <li>Snooze allowed for 1 day</li>
-                <li>No impact on users already registered</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Enforces Authenticator registration</li>
-                <li>Ensures full MFA coverage</li>
-                <li>Strengthens Zero Trust posture</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy 12: Require MFA to Register or Join Devices (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Users must complete Multifactor Authentication (MFA) before registering or joining devices in Microsoft Entra. This ensures only verified users can onboard devices securely.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Adds an MFA step to block unauthorized device additions. Always enforced for registration and join actions.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>MFA required during device setup</li>
-                <li>No impact for users already using MFA</li>
-                <li>Slight delay due to MFA prompt</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Enforces MFA for onboarding</li>
-                <li>Prevents unauthorized device join</li>
-                <li>Strengthens Zero Trust</li>
-                <li>Aligns with CIS compliance</li>
-            </ul>
-            <div class='section-title'>Admin Path</div>
-            Microsoft Entra admin center → Identity → Devices → Device settings
-        `
-    },
-    {
-        name: "Policy13: Guest User Directory Access (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Defines how much directory information guest users can see in Microsoft 365 and Entra. Guests operate with restricted permissions to protect internal data.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Assigns guests the restricted guest role, limiting visibility to only what’s shared with them.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Guests can’t browse users or groups</li>
-                <li>No impact on invited collaboration</li>
-                <li>Admins control guest access</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Restricts directory visibility</li>
-                <li>Prevents unauthorized browsing</li>
-                <li>Supports secure B2B collaboration</li>
-                <li>Aligns with Zero Trust</li>
-            </ul>
-            <div class='section-title'>Admin Path</div>
-            Microsoft Entra admin center → Identity → External Identities → External collaboration settings
-        `
-    },
-    {
-        name: "Policy14: Password Expiration Policy (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Password Expiration Policy
-            <br><br>
-            Controls whether user passwords expire in Microsoft 365/Entra. The current setup keeps passwords never expiring, aligning with modern MFAbased security.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            passwordsNeverExpire = true disables expiration for all users, reducing friction and avoiding weak rotation habits.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No password change prompts</li>
-                <li>Smooth signin experience</li>
-                <li>MFA still required for protection</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Disables password expiration</li>
-                <li>Follows modern security guidance</li>
-                <li>Reduces password fatigue</li>
-                <li>Relies on MFA and Conditional Access</li>
-            </ul>
-            <div class='section-title'>Admin Path</div>
-            Microsoft 365 Admin Center → Settings → Org settings → Security & privacy → Password expiration policy
-        `
-    },
-    {
-        name: "Policy15: OneDrive Storage Quota (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Sets a 1 TB default storage limit for all users to ensure consistent, governed OneDrive provisioning.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Default quota = 1,048,576 MB (≈1 TB). Applies tenantwide with no group overrides. Prevents inconsistent storage allocation.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Users get 1 TB by default</li>
-                <li>No impact on existing content</li>
-                <li>Uploads stop when quota is reached</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Defines default storage size</li>
-                <li>Ensures consistent provisioning</li>
-                <li>Supports storage governance</li>
-                <li>Centrally adjustable</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy16: OneDrive Sync macOS Settings (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            Allows macOS devices to use the OneDrive Sync client, ensuring consistent crossplatform collaboration.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            isMacSyncAppEnabled = true enables OneDrive Sync on all macOS devices tenantwide with no group filtering.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Mac users can install and use OneDrive Sync</li>
-                <li>Files sync locally without restrictions</li>
-                <li>No impact on existing collaboration</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Enables macOS sync</li>
-                <li>Supports crossplatform collaboration</li>
-                <li>Ensures consistent behavior</li>
-                <li>Applies globally</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy 17: OneDrive Deleted User Default Retention (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            Inforcer Policy has set this to 60 days whereas ECI Baseline has set it to 30 days.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            This policy controls how long a deleted user’s OneDrive personal site is kept before permanent removal. Your configuration retains the site for 30 days, allowing administrators time to recover files or transfer ownership after an employee leaves.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No direct impact on active users</li>
-                <li>When a user account is deleted, their OneDrive stays recoverable for 30 days</li>
-                <li>Managers or admins can still retrieve important files during this window</li>
-                <li>After 30 days, the OneDrive content is permanently deleted</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>30day retention window for deleted personal sites</li>
-                <li>Automatic cleanup after retention period</li>
-                <li>Supports offboarding workflows (file recovery, handover, compliance)</li>
-                <li>Lowimpact configuration — no disruption to active users</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy18: OneDrive Retention (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            Inforcer Policy has set this to 60 days whereas ECI Baseline has set it to 30 days.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            This policy defines how long OneDrive personal sites belonging to deleted users are retained before being permanently removed. Your configuration keeps these sites for 30 days, ensuring administrators have a recovery window for offboarding, compliance, or data transfer needs.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>No effect on active users</li>
-                <li>When a user account is deleted, their OneDrive remains recoverable for 30 days</li>
-                <li>Managers and admins can retrieve or transfer files during this period</li>
-                <li>After 30 days, the OneDrive content is automatically and permanently deleted</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>30day retention period for deleted user OneDrive sites</li>
-                <li>Automatic cleanup after retention window</li>
-                <li>Supports offboarding workflows (handover, compliance, legal hold alignment)</li>
-                <li>Lowimpact configuration — no disruption to active users</li>
-            </ul>
-        `
-    },
-    {
-        name: "Policy19: Guest user access and invite settings (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            This policy defines how external guest users are invited and managed within the organization. It ensures that only authorized personnel can add external collaborators, maintaining control over who gains access to internal resources.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            Guest invitations are restricted to administrators and designated guest inviters. Guests are automatically assigned a limited user role upon invitation, ensuring they have only the permissions necessary for collaboration. This configuration supports secure external access while preventing uncontrolled guest additions.
-            <br><br>
-            <div class='section-title'>User Impact Warnings</div>
-            <ul>
-                <li>Only admins or approved inviters can add external guests</li>
-                <li>Guest onboarding may take longer due to restricted permissions</li>
-                <li>External collaborators have limited access rights</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Restricts guest invitations</li>
-                <li>Assigns limited guest roles</li>
-                <li>Supports secure collaboration with external users</li>
-                <li>Prevents unauthorized sharing and access expansion</li>
-            </ul>
-            <div class='section-title'>Built-in Roles with Invite Ability</div>
-            Global Administrator — full directory permissions<br>
-            User Administrator — manages users and can invite guests<br>
-            Guest Inviter — dedicated role for sending guest invitations<br>
-            Privileged Role Administrator — can manage roles and invite guests<br>
-            Directory Writers — special role with write access (exists in some tenants)<br><br>
-            These are the only roles with the builtin ability to send guest invitations under your selected restriction.
-        `
-    },
-    {
-        name: "Policy20: Password Protection (Part of Inforcer Blueprint Tier0 - Initiate)",
-        details: `
-            <div class='section-title'>Policy Text</div>
-            This Entra setting blocks users from using weak or companyspecific passwords, and Inforcer is flagging it because custom banned passwords are not enabled or enforced in your tenant.
-            <br><br>
-            <div class='section-title'>Summary</div>
-            This policy enforces strong password hygiene across the organization by blocking weak or commonly used passwords, applying smart lockout rules, and extending password protection to onpremises Active Directory. It reduces account compromise risk by preventing predictable passwords and limiting bruteforce attempts.
-            <br><br>
-            <div class='section-title'>User Impact</div>
-            <ul>
-                <li>Users cannot set passwords that match the custom banned list</li>
-                <li>Accounts lock after 10 failed attempts, reducing bruteforce risk</li>
-                <li>Locked accounts automatically unlock after 60 seconds</li>
-                <li>Onprem AD users also receive the same password protection rules</li>
-                <li>Users may need to choose stronger, more unique passwords</li>
-            </ul>
-            <div class='section-title'>Features</div>
-            <ul>
-                <li>Custom smart lockout</li>
-                <li>Threshold: 10 failed attempts</li>
-                <li>Lockout duration: 60 seconds</li>
-                <li>Custom banned password list</li>
-                <li>Enforced: Yes</li>
-                <li>Banned words: Welcome, summer, Winter</li>
-                <li>Password protection for Windows Server AD</li>
-                <li>Enabled: Yes</li>
-                <li>Mode: Enforced</li>
-                <li>Lowimpact security hardening</li>
-                <li>No disruption to daily operations</li>
-                <li>Strengthens identity posture across cloud + onprem</li>
-            </ul>
-        `
-    }
+
+  /* =========================
+     Q1 POLICIES (Batch 1 / Q1)
+     ========================= */
+
+  {
+    quarter: "Q1",
+    name: "Policy1: Self-service trials and purchases (ECI Baseline – Previous Batch)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      This policy controls whether users in the organisation can independently start trials or purchase Microsoft cloud products using their own credentials. It helps balance user flexibility with governance, licensing control, and financial oversight.
+      <br><br>
+
+      <div class='section-title'>Summary</div>
+      The setting determines if end users can initiate <b>self-service trials</b> or <b>self-service purchases</b> without admin involvement. When enabled, users can acquire licences for certain Microsoft products directly. When disabled, all purchases and trials must go through IT or procurement. This policy is critical for managing shadow IT and unapproved spend.
+      <br><br>
+
+      <div class='section-title'>User Impact Warnings</div>
+      <ul>
+        <li>Users may be able to start trials or buy licences on their own (if enabled)</li>
+        <li>Admins may see unexpected licence assignments</li>
+        <li>Finance teams may see decentralised spend</li>
+        <li>Disabling this centralises control but reduces user autonomy</li>
+      </ul>
+
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Controls user-initiated trials</li>
+        <li>Controls user-initiated purchases</li>
+        <li>Helps manage licensing governance</li>
+        <li>Supports visibility into product demand</li>
+      </ul>
+
+      <div class='section-title'>Admin Path</div>
+      Microsoft 365 Admin Center → Settings → Org settings
+    `
+  },
+
+  /* =========================
+     Q2 POLICIES (Batch 2 / Q2)
+     NOTE: Your existing policies are unchanged, only tagged with quarter: "Q2"
+     ========================= */
+
+  {
+    quarter: "Q2",
+    name: "Policy1: Unified Audit Logging (Part of Inforcer Blueprint Tier0 - Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Unified Audit Logging collects all user and admin activity across Microsoft 365 into a single audit pipeline for compliance and security investigations. It is enabled by default for all tenants, and Microsoft no longer provides a UI toggle. We will continue monitoring the backend UnifiedAuditLogging policy through Inforcer to ensure it remains correctly enabled.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      This policy ensures centralized ingestion of audit logs from Microsoft 365 services, supporting administrative review, compliance, and security operations.
+      <br><br>
+      <div class='section-title'>User Impact Warnings</div>
+      There is no impact on end users. The policy only manages backend audit logging and does not affect access, authentication, or device behavior.
+      <br><br>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Unified audit log ingestion across Microsoft 365 services</li>
+        <li>Centralized audit pipeline for security and compliance monitoring</li>
+        <li>No restrictions on users, devices, or authentication flows</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy2: External Sharing Settings on SharePoint (Part of ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      This setting is recommended because it restricts external sharing to authenticated users only, reducing dataleak risk while keeping collaboration secure.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      The policy disables external users to reshare content they have access to.
+      <br><br>
+      <div class='section-title'>User Impact Warnings</div>
+      External users will not be able to share content further, potentially increasing the risk of data exposure beyond the original sharing boundaries.
+      <br><br>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Does not allow resharing of content by external users</li>
+        <li>No restrictions or conditions specified beyond enabling external resharing</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy3: External User Leave Config (Part of Inforcer Blueprint Tier0 - Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      External User Leave Settings allow guest users to remove their own accounts from the Entra tenant. This keeps the directory clean, reduces admin cleanup, and supports Zero Trust lifecycle practices. Inforcer will continue monitoring this setting for alignment with ECI standards.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      This policy controls whether guests can selfremove their accounts. Enabling it helps maintain directory hygiene, ensures only active external identities remain, and prevents longterm stale guest accounts.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No negative impact on users</li>
+        <li>Guests keep normal access until they choose to leave</li>
+        <li>Internal users unaffected</li>
+        <li>Only affects guest lifecycle, not permissions or collaboration</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Guest selfremoval reduces stale accounts</li>
+        <li>Directory hygiene with less admin cleanup</li>
+        <li>Zero Trust alignment for external identities</li>
+        <li>Compliance support</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy4: Idle session sign-out (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Summary</div>
+      This policy warns users and then signs them out after a period of inactivity when accessing Microsoft 365 services from unmanaged devices. It reduces the risk of unauthorized access caused by abandoned browser sessions, especially on shared or personal devices.
+      <br><br>
+      <div class='section-title'>User Impact Warnings</div>
+      <ul>
+        <li>Users on unmanaged devices will be automatically signed out after the configured idle period.</li>
+        <li>Users will receive a warning (e.g., 5 minutes) before being signed out, giving them time to stay active.</li>
+        <li>This policy does not affect managed devices or users who select “Stay signed in.”</li>
+        <li>No impact on application functionality — only session duration is affected.</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Automatically signs out inactive users on unmanaged devices</li>
+        <li>Configurable idle timeout (e.g., 1 hour)</li>
+        <li>Configurable warning period before signout</li>
+        <li>Reduces exposure from unattended browser sessions</li>
+        <li>Supports Zero Trust by enforcing session hygiene</li>
+        <li>Does not restrict access or authentication — only session duration</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy5: Entra Enterprise Application User Consent settings",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Most of the client have this set to recommended but baseline doesn’t.
+      <br><br>
+      Controls whether users can grant apps permission to access organizational data. Microsoft recommends letting Microsoft manage consent dynamically using realtime risk intelligence. Inforcer monitors this setting to ensure alignment with ECI standards and Zero Trust principles.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Determines if users can approve app permissions or if Microsoft’s riskbased model governs consent. Selecting “Let Microsoft manage your consent settings” applies continuous threat intelligence and publisher verification to decide which permissions are safe.
+      <br><br>
+      <div class='section-title'>User Impact Warnings</div>
+      <ul>
+        <li>Users can only consent to lowrisk, verified apps</li>
+        <li>Highrisk permissions still require admin approval</li>
+        <li>No effect on authentication or access — only app consent behavior</li>
+        <li>Reduces support tickets from restrictive configurations</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Microsoftmanaged consent with realtime threat intelligence</li>
+        <li>Publisher verification for trusted apps</li>
+        <li>Riskbased permission scoring to prevent overpermissioning</li>
+        <li>Autoupdates consent rules as threats evolve</li>
+        <li>Reduces admin overhead and supports Zero Trust</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy6: Block Device Code Flow Conditional Access Policy settings (Part of ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Blocks authentication using device code flow, where signin starts on one device and completes on another. This method is rarely used legitimately but often exploited by attackers. Enabling this Microsoftmanaged policy removes that attack vector.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Prevents all signins via device code authentication flow except for users in the CA_BlockDeviceCodeFlow_Bypass group. Applies to all apps and users by default.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Device code signins will be denied</li>
+        <li>May affect apps or devices using this flow (e.g., TVs, IoT, printers)</li>
+        <li>No impact on standard authentication methods</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Blocks device code flow for all users</li>
+        <li>Bypass group created automatically if missing</li>
+        <li>Targets all apps with no exclusions</li>
+        <li>Supports Zero Trust by removing a common attack path</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy7: Block Authentication Transfer Flow Conditional Access Policy (Part of ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Blocks authentication transfer, which lets users sign in across devices using a QR code. This prevents token theft and replay attacks by ensuring every signin originates from the original device.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Stops all authentication transfer flows for all users except those in the CA_BlockAuthenticationTransferFlow_Bypass group. Applies to all apps and client types.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Users outside the bypass group cannot use crossdevice signin</li>
+        <li>May disrupt apps relying on transfer methods</li>
+        <li>No impact on normal authentication</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Blocks crossdevice signin</li>
+        <li>Applies to all users and apps</li>
+        <li>Enforces Zero Trust by requiring deviceorigin authentication</li>
+        <li>Automatically creates bypass group if missing</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy8: Enable Guest SelfService SignUp via User Flows (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Controls whether external users can create their own guest accounts using Entra External ID user flows. In enterprise environments, this is disabled to prevent unauthorized identity creation.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Disabling selfservice signup ensures all guest accounts are adminapproved, reducing risk and maintaining directory control. It doesn’t affect invited guests or B2B collaboration.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No negative impact on users</li>
+        <li>Guests still access resources when invited</li>
+        <li>Public selfregistration is blocked</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Prevents unauthorized guest creation</li>
+        <li>Ensures adminapproved identities</li>
+        <li>Reduces external identity risk</li>
+        <li>Aligns with Zero Trust</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy9: Maximum device count for users to register or join (Part of Inforcer Blueprint Tier0 – Initiate +_ ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Limits how many devices each user can register or join in Microsoft Entra. Helps maintain directory hygiene and secure device lifecycle management.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Allows up to 20 devices per user, preventing unmanaged growth while supporting normal operations.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No negative impact under normal use</li>
+        <li>Users can enroll devices until reaching the quota</li>
+        <li>Admins can raise limits if needed</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Restricts device registrations</li>
+        <li>Supports Zero Trust</li>
+        <li>Maintains clean directory</li>
+        <li>Aligns with CIS Benchmarks</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy10: Users May Register Their Devices with Microsoft Entra (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Controls whether users can register their own devices in Microsoft Entra for authentication and access. The current setup meets baseline expectations.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      When enabled, users can register devices for SSO and Conditional Access. It’s essential for modern identity scenarios and secure device management.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No negative impact</li>
+        <li>Users can register devices normally</li>
+        <li>Blocking may prevent device join/registration</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Allows device registration</li>
+        <li>Supports Conditional Access</li>
+        <li>Aligns with Zero Trust</li>
+        <li>Ensures secure enrolment</li>
+      </ul>
+      <div class='section-title'>Admin Path</div>
+      Microsoft Entra admin center → Identity → Devices → Device setting
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy11: Authentication Methods Registration Campaign (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Prompts all users to register Microsoft Authenticator for secure signin and strong MFA coverage.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Targets all users, reminds every 1 day until setup is complete, and follows Microsoft’s default enforcement behavior.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Daily prompt until Authenticator is registered</li>
+        <li>Snooze allowed for 1 day</li>
+        <li>No impact on users already registered</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Enforces Authenticator registration</li>
+        <li>Ensures full MFA coverage</li>
+        <li>Strengthens Zero Trust posture</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy 12: Require MFA to Register or Join Devices (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Users must complete Multifactor Authentication (MFA) before registering or joining devices in Microsoft Entra. This ensures only verified users can onboard devices securely.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Adds an MFA step to block unauthorized device additions. Always enforced for registration and join actions.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>MFA required during device setup</li>
+        <li>No impact for users already using MFA</li>
+        <li>Slight delay due to MFA prompt</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Enforces MFA for onboarding</li>
+        <li>Prevents unauthorized device join</li>
+        <li>Strengthens Zero Trust</li>
+        <li>Aligns with CIS compliance</li>
+      </ul>
+      <div class='section-title'>Admin Path</div>
+      Microsoft Entra admin center → Identity → Devices → Device settings
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy13: Guest User Directory Access (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Defines how much directory information guest users can see in Microsoft 365 and Entra. Guests operate with restricted permissions to protect internal data.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Assigns guests the restricted guest role, limiting visibility to only what’s shared with them.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Guests can’t browse users or groups</li>
+        <li>No impact on invited collaboration</li>
+        <li>Admins control guest access</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Restricts directory visibility</li>
+        <li>Prevents unauthorized browsing</li>
+        <li>Supports secure B2B collaboration</li>
+        <li>Aligns with Zero Trust</li>
+      </ul>
+      <div class='section-title'>Admin Path</div>
+      Microsoft Entra admin center → Identity → External Identities → External collaboration settings
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy14: Password Expiration Policy (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Password Expiration Policy
+      <br><br>
+      Controls whether user passwords expire in Microsoft 365/Entra. The current setup keeps passwords never expiring, aligning with modern MFAbased security.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      passwordsNeverExpire = true disables expiration for all users, reducing friction and avoiding weak rotation habits.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No password change prompts</li>
+        <li>Smooth signin experience</li>
+        <li>MFA still required for protection</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Disables password expiration</li>
+        <li>Follows modern security guidance</li>
+        <li>Reduces password fatigue</li>
+        <li>Relies on MFA and Conditional Access</li>
+      </ul>
+      <div class='section-title'>Admin Path</div>
+      Microsoft 365 Admin Center → Settings → Org settings → Security & privacy → Password expiration policy
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy15: OneDrive Storage Quota (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Sets a 1 TB default storage limit for all users to ensure consistent, governed OneDrive provisioning.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Default quota = 1,048,576 MB (≈1 TB). Applies tenantwide with no group overrides. Prevents inconsistent storage allocation.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Users get 1 TB by default</li>
+        <li>No impact on existing content</li>
+        <li>Uploads stop when quota is reached</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Defines default storage size</li>
+        <li>Ensures consistent provisioning</li>
+        <li>Supports storage governance</li>
+        <li>Centrally adjustable</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy16: OneDrive Sync macOS Settings (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      Allows macOS devices to use the OneDrive Sync client, ensuring consistent crossplatform collaboration.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      isMacSyncAppEnabled = true enables OneDrive Sync on all macOS devices tenantwide with no group filtering.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Mac users can install and use OneDrive Sync</li>
+        <li>Files sync locally without restrictions</li>
+        <li>No impact on existing collaboration</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Enables macOS sync</li>
+        <li>Supports crossplatform collaboration</li>
+        <li>Ensures consistent behavior</li>
+        <li>Applies globally</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy 17: OneDrive Deleted User Default Retention (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      Inforcer Policy has set this to 60 days whereas ECI Baseline has set it to 30 days.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      This policy controls how long a deleted user’s OneDrive personal site is kept before permanent removal. Your configuration retains the site for 30 days, allowing administrators time to recover files or transfer ownership after an employee leaves.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No direct impact on active users</li>
+        <li>When a user account is deleted, their OneDrive stays recoverable for 30 days</li>
+        <li>Managers or admins can still retrieve important files during this window</li>
+        <li>After 30 days, the OneDrive content is permanently deleted</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>30day retention window for deleted personal sites</li>
+        <li>Automatic cleanup after retention period</li>
+        <li>Supports offboarding workflows (file recovery, handover, compliance)</li>
+        <li>Lowimpact configuration — no disruption to active users</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy18: OneDrive Retention (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      Inforcer Policy has set this to 60 days whereas ECI Baseline has set it to 30 days.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      This policy defines how long OneDrive personal sites belonging to deleted users are retained before being permanently removed. Your configuration keeps these sites for 30 days, ensuring administrators have a recovery window for offboarding, compliance, or data transfer needs.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>No effect on active users</li>
+        <li>When a user account is deleted, their OneDrive remains recoverable for 30 days</li>
+        <li>Managers and admins can retrieve or transfer files during this period</li>
+        <li>After 30 days, the OneDrive content is automatically and permanently deleted</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>30day retention period for deleted user OneDrive sites</li>
+        <li>Automatic cleanup after retention window</li>
+        <li>Supports offboarding workflows (handover, compliance, legal hold alignment)</li>
+        <li>Lowimpact configuration — no disruption to active users</li>
+      </ul>
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy19: Guest user access and invite settings (Part of Inforcer Blueprint Tier0 – Initiate + ECI Baseline)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      This policy defines how external guest users are invited and managed within the organization. It ensures that only authorized personnel can add external collaborators, maintaining control over who gains access to internal resources.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      Guest invitations are restricted to administrators and designated guest inviters. Guests are automatically assigned a limited user role upon invitation, ensuring they have only the permissions necessary for collaboration. This configuration supports secure external access while preventing uncontrolled guest additions.
+      <br><br>
+      <div class='section-title'>User Impact Warnings</div>
+      <ul>
+        <li>Only admins or approved inviters can add external guests</li>
+        <li>Guest onboarding may take longer due to restricted permissions</li>
+        <li>External collaborators have limited access rights</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Restricts guest invitations</li>
+        <li>Assigns limited guest roles</li>
+        <li>Supports secure collaboration with external users</li>
+        <li>Prevents unauthorized sharing and access expansion</li>
+      </ul>
+      <div class='section-title'>Built-in Roles with Invite Ability</div>
+      Global Administrator — full directory permissions<br>
+      User Administrator — manages users and can invite guests<br>
+      Guest Inviter — dedicated role for sending guest invitations<br>
+      Privileged Role Administrator — can manage roles and invite guests<br>
+      Directory Writers — special role with write access (exists in some tenants)<br><br>
+      These are the only roles with the builtin ability to send guest invitations under your selected restriction.
+    `
+  },
+  {
+    quarter: "Q2",
+    name: "Policy20: Password Protection (Part of Inforcer Blueprint Tier0 - Initiate)",
+    details: `
+      <div class='section-title'>Policy Text</div>
+      This Entra setting blocks users from using weak or companyspecific passwords, and Inforcer is flagging it because custom banned passwords are not enabled or enforced in your tenant.
+      <br><br>
+      <div class='section-title'>Summary</div>
+      This policy enforces strong password hygiene across the organization by blocking weak or commonly used passwords, applying smart lockout rules, and extending password protection to onpremises Active Directory. It reduces account compromise risk by preventing predictable passwords and limiting bruteforce attempts.
+      <br><br>
+      <div class='section-title'>User Impact</div>
+      <ul>
+        <li>Users cannot set passwords that match the custom banned list</li>
+        <li>Accounts lock after 10 failed attempts, reducing bruteforce risk</li>
+        <li>Locked accounts automatically unlock after 60 seconds</li>
+        <li>Onprem AD users also receive the same password protection rules</li>
+        <li>Users may need to choose stronger, more unique passwords</li>
+      </ul>
+      <div class='section-title'>Features</div>
+      <ul>
+        <li>Custom smart lockout</li>
+        <li>Threshold: 10 failed attempts</li>
+        <li>Lockout duration: 60 seconds</li>
+        <li>Custom banned password list</li>
+        <li>Enforced: Yes</li>
+        <li>Banned words: Welcome, summer, Winter</li>
+        <li>Password protection for Windows Server AD</li>
+        <li>Enabled: Yes</li>
+        <li>Mode: Enforced</li>
+        <li>Lowimpact security hardening</li>
+        <li>No disruption to daily operations</li>
+        <li>Strengthens identity posture across cloud + onprem</li>
+      </ul>
+    `
+  }
 ];
 
 function renderPolicies(list) {
-    const container = document.getElementById("policyList");
-    container.innerHTML = "";
-
-    list.forEach((p, index) => {
-        const card = document.createElement("div");
-        card.className = "policy-card";
-        card.innerHTML = `
-            <div class="policy-title">${p.name}</div>
-            <div class="policy-details" id="details-${index}">${p.details}</div>
-        `;
-        card.onclick = () => {
-            const details = document.getElementById(`details-${index}`);
-            details.style.display = details.style.display === "block" ? "none" : "block";
-        };
-        container.appendChild(card);
-    });
+  const container = document.getElementById("policyList");
+  container.innerHTML = "";
+  list.forEach((p, index) => {
+    const card = document.createElement("div");
+    card.className = "policy-card";
+    card.innerHTML = `
+      <div class="policy-title">${p.name}</div>
+      <div class="policy-details" id="details-${index}">${p.details}</div>
+    `;
+    card.onclick = () => {
+      const details = document.getElementById(`details-${index}`);
+      details.style.display = details.style.display === "block" ? "none" : "block";
+    };
+    container.appendChild(card);
+  });
 }
 
-document.getElementById("searchBox").addEventListener("input", function() {
-    const q = this.value.toLowerCase();
-    const filtered = policies.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.details.toLowerCase().includes(q)
-    );
-    renderPolicies(filtered);
-});
+function applyFilters(){
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  const quarter = document.getElementById("quarterSelect").value;
 
-renderPolicies(policies);
+  const filtered = policies.filter(p => {
+    const quarterOk = (quarter === "all") || (p.quarter === quarter);
+    const searchOk = p.name.toLowerCase().includes(q) || p.details.toLowerCase().includes(q);
+    return quarterOk && searchOk;
+  });
+
+  renderPolicies(filtered);
+}
+
+document.getElementById("searchBox").addEventListener("input", applyFilters);
+document.getElementById("quarterSelect").addEventListener("change", applyFilters);
+
+applyFilters();
 </script>
 
 </body>
